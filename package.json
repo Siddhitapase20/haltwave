@@ -1,0 +1,1 @@
+{"name":"haltwave","private":true,"type":"module","scripts":{"setup":"npm install --prefix server && npm install --prefix dashboard","start":"npm run build --prefix dashboard && node server/index.js","test":"node --test"}}

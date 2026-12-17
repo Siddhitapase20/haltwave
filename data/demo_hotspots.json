@@ -1,0 +1,6 @@
+{"note":"INVENTED demo data. These places are not real.","places":[
+{"name":"Demo km 12, dhaba","stops_per_week":46,"average_minutes":38},
+{"name":"Demo km 27, toll exit","stops_per_week":31,"average_minutes":14},
+{"name":"Demo km 33, fuel station","stops_per_week":22,"average_minutes":21},
+{"name":"Demo km 41, bridge start","stops_per_week":6,"average_minutes":17},
+{"name":"Demo km 58, village junction","stops_per_week":15,"average_minutes":9}]}

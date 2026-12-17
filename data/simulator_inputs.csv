@@ -1,0 +1,19 @@
+parameter,value,unit,type,source_or_reason
+traffic_speed_for_warning,87,km/h,published,"Average 85th percentile speed, tangent sections, 4-lane divided highways, India. Tottadi & Mehar 2024, doi 10.5507/tots.2024.001"
+speed_spread,11.35,km/h,published,Same table. It is the spread BETWEEN places; we use it as a rough spread between drivers
+simulator_average_speed,75,km/h,estimate,"87 minus about one spread, because 85th percentile means faster than average"
+warning_reaction_time,2.5,s,assumption,"Careful design value, used only for the smart warning distance"
+warning_grip_dry,0.35,,assumption,"Careful design value, warning distance only"
+warning_grip_wet,0.25,,assumption,"Careful design value, warning distance only"
+warning_time_to_notice_light,5,s,assumption,Warning distance only
+driver_reaction_time,1.5,s,assumption,"Simulator drivers, spread 0.4 s"
+driver_hard_brake_grip_dry,0.6,,assumption,Simulator emergency braking
+driver_hard_brake_grip_wet,0.4,,assumption,Simulator emergency braking
+sight_day_night_fog,200/60/40,m,assumption,Distance at which an unlit truck is noticed
+drivers_who_obey,70,%,assumption,Our guess. Must be measured in a pilot
+system_works,80,%,published target,UK Office of Rail and Road minimum detection target for smart motorways
+drivers_distracted,10,%,assumption,Notice a stopped vehicle only from 35 m unless the lights alert them
+truck_share,25,%,assumption,Pile-up simulation. Trucks brake with 65% of the grip of cars
+traffic_flow,900,vehicles/hour,assumption,Pile-up simulation
+stationary_threshold,10,s,design choice,3-4 s in the demo video
+post_spacing,100,m,design choice,"Espressif outdoor blog: nearly all messages to 150 m, about 60% at 300 m"
