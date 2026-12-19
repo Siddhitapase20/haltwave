@@ -4,8 +4,10 @@ import Live from './Live.jsx';
 import Simulator from './Simulator.jsx';
 import DataPage from './DataPage.jsx';
 import Tests from './Tests.jsx';
+import SpeedCheck from './SpeedCheck.jsx';
+import Planner from './Planner.jsx';
 
-const PAGES = { live: 'Live road', simulator: 'Simulator', data: 'Data and hotspots', tests: 'Test log' };
+const PAGES = { live: 'Live road', speed: 'Speed check', simulator: 'Simulator', data: 'Data and hotspots', plan: 'Plan a stretch', tests: 'Test log' };
 const fromUrl = () => (PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'live');
 
 export default function App() {
@@ -46,6 +48,8 @@ export default function App() {
               {page === 'live' && <Live {...live} />}
               {page === 'tests' && <Tests {...live} />}
             </>}
+        {page === 'speed' && <SpeedCheck />}
+        {page === 'plan' && <Planner />}
         {page === 'simulator' && <Simulator />}
         {page === 'data' && <DataPage events={live.state?.events ?? []} />}
       </main>

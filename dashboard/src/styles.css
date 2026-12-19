@@ -107,3 +107,45 @@ th, td { padding: 9px 18px 9px 0; border-bottom: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } .fill { transition: none; } }
 .fill.mid { background: #b07d00; }
+.status.checking h2 { color: #8a6200; }
+
+/* Driver screen (Live road) */
+.driver-grid { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 28px; align-items: start; }
+.driver-grid ul { margin: 0; padding-left: 20px; }
+.screen { background: #0f1417; color: #eef2f1; border-radius: 22px; padding: 18px 20px 20px; border: 6px solid #2b3438; display: grid; gap: 14px; transition: box-shadow .3s; }
+.screen.amber { box-shadow: 0 0 0 3px #f5b700 inset; }
+.screen.red { box-shadow: 0 0 0 3px #ff5a43 inset; animation: blink-red 0.8s steps(2) infinite; }
+@keyframes blink-red { 50% { box-shadow: 0 0 0 3px transparent inset; } }
+.screen-top { display: flex; justify-content: space-between; font-size: 14px; color: #9fb0ad; }
+.screen-main { display: flex; gap: 14px; align-items: center; min-height: 64px; }
+.screen-main p { color: #c9d3d1; }
+.screen-main .big { font-family: 'Barlow Semi Condensed', Barlow, sans-serif; font-size: 28px; font-weight: 700; color: #fff; line-height: 1.1; }
+.screen .sign { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 700; background: #1f7a4f; color: #fff; }
+.screen.amber .sign { background: #f5b700; color: #1c2427; }
+.screen.red .sign { background: #ff5a43; }
+.trip { position: relative; height: 26px; }
+.trip-line { position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: #3a4549; }
+.trip-lights { position: absolute; top: 5px; width: 4px; height: 16px; background: #f5b700; border-radius: 2px; }
+.trip-stop { position: absolute; right: 0; top: 0; color: #ff8a75; font-size: 16px; letter-spacing: -3px; }
+.trip-car { position: absolute; top: 2px; transform: translateX(-50%); color: #7fe0a8; font-size: 16px; }
+.speeds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.speeds > div { background: #182024; border-radius: 12px; padding: 8px 12px; display: grid; }
+.speeds span { font-size: 13px; color: #9fb0ad; }
+.speeds b { font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.speeds small { color: #9fb0ad; }
+.speeds .bad b { color: #ff8a75; }
+.slow { text-align: center; font-weight: 700; color: #f5b700; letter-spacing: .04em; }
+@media (max-width: 760px) { .driver-grid { grid-template-columns: 1fr; } }
+
+/* Patrol alert (Live road) */
+.patrol { background: #fff4f1; border: 2px solid var(--bad); border-radius: 10px; padding: 18px 22px; display: grid; gap: 12px; }
+.patrol h3 { color: var(--bad); }
+.patrol blockquote { margin: 8px 0 0; padding: 10px 14px; background: #fff; border-left: 4px solid var(--bad); border-radius: 4px; }
+
+/* One-click scenario */
+.scenario { display: grid; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+
+/* Planner */
+.form { display: grid; gap: 10px; }
+.form input, .field input[type=number] { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; max-width: 180px; }
+.planner .score dd { font-size: 30px; white-space: nowrap; }

@@ -2,3 +2,6 @@ node_modules/
 dist/
 .env
 server/saved/
+*.log
+firmware/sim/firmware_test
+firmware/sim/posts.inc

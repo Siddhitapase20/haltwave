@@ -93,19 +93,19 @@ export function pileUp(stream, s, mode, keep = false) {
 // Finds one driver who crashes without a warning AND with lights at one place,
 // but stops safely when the warning moves. Returns null when there is none.
 export function findExample(s, seed) {
-  let best = null, score = 0;
+  let best = null, score = -Infinity;
   for (let i = 0; i < 250; i++) {
     const stream = makeStream(s, seed + i);
     const none = pileUp(stream, s, 'none').vehicles;
     const k = none.findIndex(v => v.hitAt !== null && v.queue > 60);
     if (k < 0) continue;
-    const moving = pileUp(stream, s, 'moving').vehicles;
+    const road = pileUp(stream, s, 'moving'), moving = road.vehicles;
     if (moving[k].hit) continue;
     const fixed = pileUp(stream, s, 'fixed').vehicles;
-    // A hard crash on both other roads is the clearest example
-    const points = none[k].impact + (fixed[k].hitAt !== null ? 100 : 0);
+    // Clearest example: a hard crash on both other roads, and no crash at all on the HaltWave road
+    const points = none[k].impact + (fixed[k].hitAt !== null ? 100 : 0) - 1000 * road.crashed;
     if (points > score) { score = points; best = { stream, k, none, fixed, moving }; }
-    if (score > 135) break;
+    if (road.crashed === 0 && score > 135) break;
   }
   return best;
 }

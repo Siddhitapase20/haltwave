@@ -145,6 +145,9 @@ function lane(ctx, w, h, i, film, t, s, now, stream, k, fate, camera) {
   // names and result
   ctx.font = '600 17px Barlow, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = ink;
   ctx.fillText(NAMES[MODES[i]], 14, top + 25);
+  const crashes = a.cars.filter(c => c[2]).length;
+  ctx.font = '600 15px Barlow, sans-serif'; ctx.fillStyle = crashes ? (day ? '#a3200d' : '#ff8a75') : (day ? '#0b5d3b' : '#7fe0a8');
+  ctx.fillText(crashes ? `Vehicles in a crash so far: ${crashes}` : 'No crash so far', 14, top + 46);
   if (over) {
     const bad = fate.hitAt !== null, words = bad ? `Crashed at ${Math.round(fate.impact)} km/h` : 'Stopped safely', wide = ctx.measureText(words).width + 24;
     ctx.fillStyle = bad ? '#a3200d' : '#0b5d3b'; ctx.beginPath(); ctx.roundRect(w - wide - 12, top + 8, wide, 27, 6); ctx.fill();

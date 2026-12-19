@@ -1,0 +1,12 @@
+HaltWave firmware, 3 simulated posts (threshold 4 s)
+
+Stopped vehicle -> alert and lights (radio loss 0%)  50/50 correct
+   alert after 4.11 s on average (longest 4.18 s); lights 0.18 s after the alert; lights off 1.10 s after it left
+Single passing vehicle -> no alert                   50/50 correct
+Heavy traffic for 20 s -> no alert                   20/20 correct
+Queue reaches post 1 -> post 2 flashes               20/20 correct
+   post 2 started 4.47 s after the queue reached post 1 (longest 4.52 s)
+Stopped vehicle with 30% of radio messages lost      30/30 correct
+   lights 0.22 s after the alert on average (longest 0.39 s)
+Post 0 switched off -> post 1 shows signal lost (red) yes
+   after 2.92 s

@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import RoadView from './RoadView.jsx';
 import Voice from './Voice.jsx';
+import DriverView from './DriverView.jsx';
+import PatrolAlert from './PatrolAlert.jsx';
 
 const WORDS = {
   SAFE: ['Road clear', 'Nothing is standing in front of the sensor.'],
@@ -40,6 +42,10 @@ export default function Live({ state, send, ports }) {
 
       <RoadView state={state} />
 
+      <PatrolAlert state={state} />
+
+      <DriverView state={state} />
+
       {demo && state.state === 'HAZARD' && !plan.enough && (
         <p className="warn" role="alert"><b>The queue is longer than these posts can cover.</b> Patrol: place a portable post {Math.ceil(plan.needed / 100) * 100} m before the stop.</p>
       )}
@@ -53,6 +59,7 @@ export default function Live({ state, send, ports }) {
           <h3>{demo ? 'Demo controls' : 'Live hardware'}</h3>
           {demo ? (
             <>
+              <NightScenario state={state} send={send} />
               <div className="row">
                 <button className="main" onClick={() => send({ cmd: 'truck', action: 'stop', vehicle: 'truck' })}>Stop a truck</button>
                 <button className="main" onClick={() => send({ cmd: 'truck', action: 'stop', vehicle: 'car' })}>Stop a car</button>
@@ -135,6 +142,35 @@ function Connect({ demo, ports, send }) {
         )}
       </div>
       {ports?.length === 0 && <p className="small">No USB device found. Plug in the sensor ESP32 with a data cable and try again.</p>}
+    </div>
+  );
+}
+
+// One click plays a night pile-up like the one on the Samruddhi Expressway (13 Nov 2026):
+// a vehicle stops at night, traffic is fast, and a queue builds up behind it.
+// The steps are fixed so the demo is the same every time.
+const STEPS = [
+  [0, s => s({ cmd: 'settings', changes: { speed: 100, night: true, wet: false, thresholdMs: 4000 } })],
+  [300, s => s({ cmd: 'truck', action: 'leave' })],
+  [900, s => s({ cmd: 'truck', action: 'stop', vehicle: 'truck' })],
+  [7500, s => s({ cmd: 'queue' })], [10000, s => s({ cmd: 'queue' })], [12500, s => s({ cmd: 'queue' })],
+  [15000, s => s({ cmd: 'queue', n: 5 })], [19000, s => s({ cmd: 'queue', n: 5 })],
+];
+
+function NightScenario({ state, send }) {
+  const [running, setRunning] = useState(false);
+  const timers = useRef([]);
+  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setRunning(false); };
+  useEffect(() => stop, []);
+  const play = () => {
+    stop(); setRunning(true);
+    timers.current = STEPS.map(([ms, act]) => setTimeout(() => act(send), ms));
+    timers.current.push(setTimeout(() => setRunning(false), 19500));
+  };
+  return (
+    <div className="scenario">
+      <button className="main" onClick={running ? stop : play}>{running ? 'Stop the scenario' : '▶ Play a night pile-up (like Samruddhi)'}</button>
+      <p className="small">Night, 100 km/h traffic, a truck stops and 13 more vehicles stop behind it over 20 seconds. Watch the warning move back, the driver screen and the patrol alert.</p>
     </div>
   );
 }
