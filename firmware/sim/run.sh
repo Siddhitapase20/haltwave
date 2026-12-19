@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds the real firmware three times (POST_ID 0, 1, 2) for a computer, and runs the tests.
-# Needs g++ (Linux, Mac or Windows WSL). Run from this folder: sh run.sh
+# Needs g++ (Linux, Mac or Windows WSL). Run from anywhere: sh firmware/sim/run.sh
 set -e
+cd "$(dirname "$0")"
 : > posts.inc
 for id in 0 1 2; do
   echo "namespace post$id {" >> posts.inc

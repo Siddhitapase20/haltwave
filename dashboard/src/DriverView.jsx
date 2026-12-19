@@ -143,14 +143,7 @@ export default function DriverView({ state }) {
 
         <div>
           <h3>What the driver sees</h3>
-          <p>An extra for drivers with a phone or a connected car. The server already knows where the stop is, so a navigation app could show this screen <b>1 km before</b> the stop, earlier than the first flashing post ({Math.round(lightsFrom)} m).</p>
-          <p>The roadside lights still warn every driver, with or without a phone.</p>
-          <ul className="small">
-            <li>Distance to the last stopped vehicle, counting down</li>
-            <li>The driver's speed against the safe speed for night, fog or rain</li>
-            <li>Spoken warning in Hindi or English</li>
-            <li>{seen ? 'This driver has passed the first flashing post.' : 'The flashing posts start where the amber mark is.'}</li>
-          </ul>
+          <p>Optional, for drivers with a phone or a connected car: the alert arrives <b>1 km before</b> the stop, earlier than the first flashing post ({Math.round(lightsFrom)} m). The roadside lights still warn every driver.</p>
           <div className="row">
             <button className="main" disabled={!hazard} onClick={drive}>Drive towards it again</button>
             <label className="check">Driver voice
@@ -159,8 +152,7 @@ export default function DriverView({ state }) {
               </select>
             </label>
           </div>
-          {!hazard && <p className="small">Stop a truck to start a drive. Played {FAST} times faster than real life.</p>}
-          <p className="small">Not built yet: the link to a navigation app. This screen shows what it would display.</p>
+          <p className="small">{!hazard && 'Stop a truck to start a drive. '}Played {FAST} times faster. The link to a navigation app is not built yet.</p>
         </div>
       </div>
     </section>

@@ -149,3 +149,5 @@ th, td { padding: 9px 18px 9px 0; border-bottom: 1px solid var(--line); }
 .form { display: grid; gap: 10px; }
 .form input, .field input[type=number] { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; max-width: 180px; }
 .planner .score dd { font-size: 30px; white-space: nowrap; }
+.more summary { cursor: pointer; color: var(--soft); font-weight: 500; }
+.more[open] { display: grid; gap: 10px; }

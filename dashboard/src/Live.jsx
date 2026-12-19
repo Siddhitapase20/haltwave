@@ -68,18 +68,23 @@ export default function Live({ state, send, ports }) {
                 <button onClick={() => send({ cmd: 'truck', action: 'leave' })}>Clear the road</button>
                 <button aria-pressed={state.traffic} className="toggle" onClick={() => send({ cmd: 'traffic', on: !state.traffic })}>Heavy traffic {state.traffic ? 'on' : 'off'}</button>
               </div>
+            </>
+          ) : (
+            <p>Messages are coming from the ESP32 on {state.port}. Place any toy vehicle in front of the sensor.</p>
+          )}
+          <details className="more">
+            <summary>More: post self-check, voice, real ESP32</summary>
+            {demo && <>
               <p className="lab">Switch a post off to see the self-check</p>
               <div className="row">
                 {posts.map(p => (
                   <button key={p.id} aria-pressed={!p.online} onClick={() => send({ cmd: 'post', id: p.id })}>Light {p.id} {p.online ? 'on duty' : 'off'}</button>
                 ))}
               </div>
-            </>
-          ) : (
-            <p>Messages are coming from the ESP32 on {state.port}. Place any toy vehicle in front of the sensor.</p>
-          )}
-          <Voice hazard={state.state === 'HAZARD'} />
-          <Connect demo={demo} ports={ports} send={send} />
+            </>}
+            <Voice hazard={state.state === 'HAZARD'} />
+            <Connect demo={demo} ports={ports} send={send} />
+          </details>
         </section>
 
         <section className="panel">

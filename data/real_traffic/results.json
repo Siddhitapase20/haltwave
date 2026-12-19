@@ -1,0 +1,45 @@
+{
+  "data": "NGSIM I-80 lane 2, Emeryville CA, 13 Apr 2005 (FHWA, public domain)",
+  "vehicles": 682,
+  "minutes": 26.6,
+  "roadMetres": 520.0,
+  "medianSpeedKmh": 25.7,
+  "sensorPasses": 2868,
+  "fullStopsOverSensor": 20,
+  "thresholdS": 10,
+  "realLongStays": 1,
+  "found": 1,
+  "alerts": 1,
+  "falseAlarms": 0,
+  "alertsByThreshold": [
+    {
+      "seconds": 2,
+      "alerts": 38
+    },
+    {
+      "seconds": 4,
+      "alerts": 5
+    },
+    {
+      "seconds": 6,
+      "alerts": 4
+    },
+    {
+      "seconds": 8,
+      "alerts": 1
+    },
+    {
+      "seconds": 10,
+      "alerts": 1
+    },
+    {
+      "seconds": 15,
+      "alerts": 0
+    }
+  ],
+  "speedChecks": 518,
+  "speedWithin1Kmh": 516,
+  "speedErrorMedianKmh": 0.04,
+  "speedError95Kmh": 0.19,
+  "speed85thKmh": 32.7
+}

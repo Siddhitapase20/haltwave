@@ -1,116 +1,191 @@
 # HaltWave
 
-When a vehicle stops on a highway, the road behind it warns the drivers who are coming.
+**Roadside posts that warn drivers about a stopped vehicle ahead, and ask them to slow down when the road is unsafe.**
 
-Team HighwayHawks | Road Safety Innovation Challenge and Hackathon 2027, IIT Madras
+Team HighwayHawks · IIT Madras Road Safety Hackathon 2027 · Theme 1: Safer Speeds on Rural Roads and Highways
+
+![The HaltWave dashboard: vehicles stopped at night, and warning lights flashing behind the queue](docs/dashboard.png)
+
+---
 
 ## 1. Theme and problem
+
 **Theme 1: Safer Speeds on Rural Roads and Highways.**
-A vehicle breaks down or parks on a highway. Drivers coming from behind notice it too late.
-On 13 November 2026 a tanker overturned on the Samruddhi Expressway in Buldhana district. Vehicles queued behind it.
-About five hours later a container truck hit the end of that queue and around 20 vehicles were damaged (news reports differ on the numbers).
-In 2024, 4,486 people in India died in crashes with parked vehicles (all parked vehicles, not only trucks; MoRTH).
+
+On Indian highways, trucks often stop on the road or the shoulder because of a breakdown, for rest, or outside a dhaba. At night or in fog, drivers behind see the stopped truck too late and crash into it. When a queue forms, the next drivers crash into the back of the queue.
+
+- In 2024, crashes with parked vehicles killed **4,486 people** in India (MoRTH, *Road Accidents in India 2024*).
+- 42.5% of all crashes happened between 6 pm and 6 am.
+- On 13 November 2026, on the Samruddhi Expressway, a truck hit a queue of vehicles that had stopped on the road; about 18 vehicles were damaged (news reports differ on the numbers).
 
 ## 2. Solution overview
-A roadside sensor finds a vehicle that has stopped. Warning lights behind it turn on, with no app and no action from the driver.
-Highway patrol sees the place on a dashboard. Places where vehicles stop again and again are listed for proper truck parking.
-The same posts also **check speed**: the time between two sensors gives each vehicle's speed, and a display post asks drivers who are too fast for the conditions (night, fog, wet road) to slow down.
+
+**What it does.** Small posts stand every 100 m on risky parts of a highway. When a vehicle stops, the posts behind it flash amber, so drivers coming from behind slow down in time. If the queue grows, the warning moves back with it. The same posts also measure speed and ask drivers to slow down at night, in fog or in rain.
+
+**Who uses it.**
+
+| Who | How |
+|---|---|
+| Every driver | Sees the flashing lights. No app, phone or internet needed |
+| Highway patrol | Sees every stop on a dashboard and gets an alert if a vehicle stays stopped too long |
+| NHAI and traffic police | See where trucks stop again and again (truck parking needed) and where drivers are too fast |
 
 ## 3. How it works
-    Sensor -> ESP32 -> (ESP-NOW wireless) -> warning light posts
-                |
-               USB
-                v
-         Node.js server -> React dashboard
 
-1. A vehicle must stand still for 10 seconds (4 seconds in the demo) before an alert.
-2. The warning distance grows with traffic speed and on a wet road.
-3. Each post reports that it is alive. A silent post is shown as offline.
-4. **The warning moves.** Every post can have a sensor. When the queue reaches the next post, the post behind it starts to flash, so the warning stays behind the last vehicle.
-5. **Speed check.** Two sensors 100 m apart time each vehicle. Speed = 100 m ÷ time. The safe speed is the posted limit, or lower when a driver could not stop within what they can see (night, fog, wet road). Speeds are counted for an overspeed hotspot report. In the dashboard this is a demo with made-up vehicles; it is not yet in the ESP32 program.
-6. **Driver screen.** An optional extra: what a phone or car screen would show a driver coming towards the stop (distance to the queue, speed against safe speed, spoken warning in Hindi or English), from 1 km away. The link to a real navigation app is not built yet; the roadside lights work without it.
-7. **Patrol alert.** If a vehicle stays stopped too long (10 minutes on a real road, 20 seconds in the demo), the dashboard flags a possible breakdown or crash and prepares a message for the patrol, a tow service or the NHAI helpline 1033.
-8. **Plan a stretch.** A calculator for how many posts a road needs and their rough cost, for risky spots only or a whole stretch. Prices are our estimates and can be changed.
-9. **One-click night pile-up.** On the Live road page, a fixed demo like the Samruddhi Expressway pile-up: night, fast traffic, a truck stops and a queue builds up.
+```
+ Sensor + ESP32 posts  --(ESP-NOW radio, no internet)-->  other posts flash amber
+        |
+       USB (post 0 only)
+        v
+ Node.js server  -->  React dashboard in the browser
+```
+
+1. **Find a stopped vehicle.** If a vehicle stands in front of a sensor for 10 seconds (4 seconds in the demo), the post marks it as stopped. Moving traffic does not trigger it.
+2. **Warn behind it.** The posts behind the stopped vehicle flash. The warning starts further back when traffic is faster or the road is wet (for example 300 m at 87 km/h on a dry road, 400 m on a wet road). This comes from the stopping distance of a vehicle.
+3. **Move with the queue.** Every post can have a sensor. When the queue reaches the next post, that post sees a standing vehicle too, and the warning moves further back.
+4. **Check speed.** Two sensors 100 m apart time every vehicle: speed = 100 m ÷ time. A board shows the speed and flashes SLOW DOWN when it is above the safe speed. The safe speed is lower at night, in fog and on a wet road. (Software only so far; not yet in the ESP32 code.)
+5. **Tell the patrol.** The dashboard shows every stop and every post that stops reporting. If a vehicle stays stopped for 10 minutes (20 seconds in the demo), it prepares an alert message for the patrol or the NHAI helpline 1033.
+6. **Driver screen (optional extra).** Shows what a phone or car screen could show a driver 1 km before the stop, with a spoken warning in Hindi or English. The link to a real navigation app is not built yet.
+7. **Plan a stretch.** Works out how many posts a road needs and their rough cost.
+
+**The app has seven screens:** Live road, Speed check, Simulator, Real traffic, Data and hotspots, Plan a stretch, Test log.
+
+**Folders**
 
 | Folder | What is inside |
 |---|---|
-| `server/` | Detection steps, demo mode, USB input, saved results |
-| `dashboard/` | The six screens |
-| `shared/` | Warning-distance and speed-check maths, used by both |
-| `firmware/` | ESP32 programs and wiring |
-| `data/` | CSV files and their sources |
+| `server/` | Node.js server: stop detector, demo mode, USB input from the ESP32 |
+| `dashboard/` | React app (the screens) |
+| `shared/` | Warning-distance and speed-check maths, used by the server and the app |
+| `firmware/HaltWave/` | ESP32 code, the same for every post (only `POST_ID` changes) |
+| `firmware/SensorTest/` | Small program to check one sensor |
+| `firmware/sim/` | Runs the real ESP32 code on a computer as three posts, for testing |
+| `firmware/wokwi/` | One simulated ESP32 for wokwi.com |
+| `scripts/` | Real traffic test (Python) |
+| `data/` | Crash data, real traffic data and their sources |
+| `docs/` | Wiring diagram |
 
 ## 4. Setup and run
-Install Node.js 22.12 or newer. In this folder:
 
-    npm run setup     (only the first time)
-    npm start
+**Software (any Windows, Mac or Linux laptop)**
 
-Open http://localhost:3000. Stop it with Ctrl + C.
-Run the automatic checks with `npm test`.
-Without hardware it runs in demo mode. With hardware: **Live road > Find USB ports > Connect**.
+1. Install [Node.js](https://nodejs.org) version 20.19 or newer.
+2. Open a terminal in this folder and run:
+
+```
+npm run setup
+npm start
+```
+
+3. Open **http://localhost:3000** in a browser. Stop the app with Ctrl + C.
+
+On Windows PowerShell, type `npm.cmd` instead of `npm` if `npm` is blocked.
+
+Without hardware the app runs in **demo mode**. Good first steps: on **Live road** press **Play a night pile-up**, then open **Real traffic**.
+
+**Tests**
+
+```
+npm test                              # 26 automatic tests
+python scripts/real_traffic_test.py   # real traffic test (needs Python 3 with pandas and numpy)
+sh firmware/sim/run.sh                # ESP32 code on a computer (needs g++; Linux, Mac or WSL)
+```
+
+**Hardware (model road with 3 posts)**
+
+1. Install the Arduino IDE and the ESP32 boards package (esp32 by Espressif, version 3.x).
+2. Wire each post as in `docs/wiring.png` and `firmware/README.md`. The HC-SR04 ECHO pin goes through a 1 kΩ / 2 kΩ divider, because the ESP32 takes only 3.3 V.
+3. Open `firmware/HaltWave/HaltWave.ino`, set `#define POST_ID` to 0, 1 or 2, and upload to each board.
+4. Connect post 0 to the laptop by USB. In the app: **Live road > More > Find USB ports > Connect**.
 
 ## 5. Data and components
-**Data.** Crash data from MoRTH, *Road Accidents in India 2024*, in `data/` as CSV files. Sources are in `data/SOURCES.md`. The hotspot places in the demo are invented and marked as such.
 
-**Parts for the 3-post model road** (approximate online prices in India, December 2026):
+**Data**
 
-| Part | Qty | Approx. price | Total |
+| Data | Used for | Source |
+|---|---|---|
+| Crash data 2024 (`data/*.csv`) | Problem and evidence | MoRTH, *Road Accidents in India 2024*. Details in `data/SOURCES.md` |
+| Real traffic (`data/real_traffic/ngsim_i80_lane2.csv.gz`) | Testing the stop detector and the speed check | NGSIM I-80, US Federal Highway Administration, public domain: 682 vehicles, positions and speeds every 0.1 s |
+| Hotspot places in the demo | Showing the report | Made up by us, and marked as made up in the app |
+
+**Components for the 3-post model road** (approximate online prices in India, December 2026)
+
+| Part | Qty | Price each | Total |
 |---|---|---|---|
-| ESP32 dev board (+1 spare) | 4 | ₹450 | ₹1,800 |
+| ESP32 board (+1 spare) | 4 | ₹450 | ₹1,800 |
 | HC-SR04 ultrasonic sensor (+1 spare) | 3 | ₹80 | ₹240 |
 | Amber LEDs (5 mm, bright) | 6 | ₹5 | ₹30 |
 | Red and green LEDs | 6 | ₹3 | ₹18 |
-| 220 Ω resistors, 1 kΩ and 2 kΩ (sensor divider) | 20 | ₹1 | ₹20 |
+| Resistors: 220 Ω, 1 kΩ, 2 kΩ | 20 | ₹1 | ₹20 |
 | Breadboards | 3 | ₹80 | ₹240 |
 | Jumper wires (set) | 1 | ₹120 | ₹120 |
 | USB data cables | 3 | ₹100 | ₹300 |
-| Power banks (for posts 1 and 2) | 2 | ₹500 | ₹1,000 |
+| Power banks (posts 1 and 2) | 2 | ₹500 | ₹1,000 |
 | **Total** | | | **about ₹3,800** |
 
-Wiring: `docs/wiring.png` and `firmware/README.md`. A field post would use a radar sensor, an amber LED beacon, a solar panel and a pole; our rough estimate is ₹15,000–25,000 per post (see the **Plan a stretch** screen; prices to be confirmed with vendors).
+A real post on a highway would use a radar sensor, a bright amber light, a solar panel and a pole: about ₹15,000 to 25,000 per post (our estimate, to be checked with sellers). All parts run at 5 V or less, so the model is safe to handle.
+
+**Hardware status:** the design, wiring diagram, parts list and ESP32 code are ready. The posts are not built yet, so there are no build photos. We will build them if we are shortlisted.
 
 ## 6. Results
-**What has been tested:** the software, and the ESP32 firmware in a computer simulation. **Not yet tested:** the firmware on real ESP32 boards and sensors. That is our next step.
 
-**a) Automated software tests** (`npm test`): 26 of 26 pass. They cover the stop detector, the warning distance, the moving warning, the speed check maths and the simulator.
+We report what we tested, and what we have not tested yet.
 
-**b) ESP32 firmware in simulation** (`firmware/sim`). The real `HaltWave.ino`, unchanged, is built for a computer and run as three posts. The sensor and the radio are imitated: every reading has noise, 3% of readings are lost and 1% are wild, and radio messages arrive 1–6 ms late. Run it with `sh firmware/sim/run.sh` (Linux, Mac or WSL).
+**a) Automatic tests** (`npm test`): 26 of 26 pass. They cover the stop detector, warning distance, moving warning, speed check and simulator.
+
+**b) Real traffic test** (`scripts/real_traffic_test.py`, Real traffic screen). Our stop detector on 682 real vehicles in a traffic jam (NGSIM I-80, USA, 13 April 2005, 26.6 minutes, median speed 25.7 km/h). Five virtual posts, 100 m apart, with sensor noise added. Alert after 10 seconds.
 
 | Test | Result |
 |---|---|
-| Stopped vehicle → alert and lights | 50 / 50 correct |
-| Time to alert (threshold 4 s) | 4.11 s on average, 4.18 s longest |
-| Lights on after the alert | 0.18 s |
-| Lights off after the vehicle leaves | 1.10 s |
-| Single passing vehicle (0.3–2.5 s in front) → no alert | 50 / 50 correct |
-| Heavy traffic for 20 s → no alert | 20 / 20 correct |
-| Queue reaches post 1 → post 2 flashes | 20 / 20 correct, 4.47 s after the queue arrives |
-| Stopped vehicle with 30% of radio messages lost | 30 / 30 correct, lights 0.22 s after the alert (longest 0.39 s) |
-| Post 0 switched off → post 1 shows "signal lost" | Yes, after 2.92 s |
+| Vehicles passing the sensors | 2,868 |
+| Vehicles that stopped over a sensor for a moment | 20 |
+| Vehicles that really stood still for 10 s or more | 1, found by HaltWave |
+| False alarms | 0 |
+| Alerts if we waited only 2 s / 4 s / 10 s | 38 / 5 / 1 |
+| Speed check: vehicles measured within 1 km/h | 516 of 518 |
 
-These are simulation results. Real sensors, real radio range and real weather can behave differently.
+This is why we wait 10 seconds: in a jam, a shorter wait would flash the lights again and again.
 
-**c) Driver simulator** (Simulator screen). 60 vehicles meet a blocked road at night, average of 60 runs: 3.2 crash with no warning, 1.7 with lights at one fixed place, 1.2 with HaltWave. The result depends mostly on our assumption of how many drivers obey the lights.
+**c) ESP32 code in simulation** (`firmware/sim`). The real `HaltWave.ino`, unchanged, runs on a computer as three posts. We added sensor noise, lost readings and radio delays.
 
-**Where it fails**
-- The ultrasonic sensor sees only about 1 m. A real road needs radar.
-- A vehicle that stands still for less than the threshold (4 s in the demo, 10 s on a real road) gets no alert, by design.
-- A driver who is asleep or ignores the lights is not helped.
-- Vehicles can stop where there are no posts. Patrol teams would need a portable set.
-- The model has 3 posts. A real queue can be longer than any fixed set of posts; the dashboard then asks the patrol to place a portable post.
-- Heavy fog also hides the warning lights.
-- Real radio range between posts 100 m apart has not been measured.
+| Test | Result |
+|---|---|
+| Vehicle stops in front of post 0 | 50 of 50 found; alert after 4.11 s on average (demo setting 4 s) |
+| Lights behind it turn on | 0.18 s after the alert |
+| Single passing vehicle / heavy traffic | 50 of 50 and 20 of 20 with no alert |
+| Queue reaches post 1, so post 2 flashes | 20 of 20 |
+| 30% of radio messages lost | 30 of 30 still worked |
+| Post 0 switched off | Post 1 shows "signal lost" after 2.9 s |
+
+**d) Simulator** (Simulator screen). 60 vehicles meet a blocked road at night, average of 60 runs: 3.2 crash with no warning, 1.7 with lights at one fixed place, 1.2 with HaltWave. This is an early indication from our own model, not a real result. It depends most on how many drivers obey the lights, which is our assumption.
+
+**Where it fails or is not tested yet**
+
+- Not tested on real ESP32 boards yet (planned after shortlisting).
+- The real traffic data is from the USA, in daylight, with lane discipline. Indian mixed traffic, night, rain and fog still need a road pilot. The recording has no breakdown, so a real breakdown was tested only in simulation (c).
+- A vehicle that stands still for less than 10 seconds gets no alert. This is on purpose.
+- The ultrasonic sensor sees only about 1 m. A real road needs a radar sensor.
+- Drivers who are asleep or ignore the lights are not helped. Heavy fog also hides the lights.
+- Vehicles can stop where there are no posts. A very long queue can be longer than the posts; then the dashboard asks the patrol to place a portable post.
 
 ## 7. Demo and pitch links
-- Demo video: TODO (Google Drive link)
-- Pitch deck: TODO (Google Drive link)
+
+- Demo video (2 minutes): *add Google Drive link*
+- Pitch deck: *add Google Drive link*
+- Code: https://github.com/Siddhitapase20/haltwave
 
 ## 8. Team
-TODO: who built what.
+
+| Name | What they built |
+|---|---|
+| Siddhi Tapase (team lead) | Hardware: post design, wiring and ESP32 code; research on crash data and earlier work |
+| Dhanshree | Software: dashboard, simulator, speed check, real traffic test |
+
+B.Tech Computer Science and Engineering, Ramdeobaba University, Nagpur.
 
 ## Credits
-- Earlier work: Oliveira et al., 2017, *Intelligent Sensors for Real-Time Hazard Detection and Visual Indication on Highways*. Their modules use headlights and warn other modules by radio. HaltWave detects a vehicle without its lights on and reports parking hotspots.
+
+- Earlier work we build on: Oliveira and others, 2017 (roadside modules that warn about stopped vehicles); patents US12718688B2 (Lagan Crawl) and US10490065B2 (Intel); US work-zone queue warning systems. We do not claim to be the first.
+- Data: MoRTH, *Road Accidents in India 2024*; NGSIM I-80 trajectories, US Federal Highway Administration (public domain).
 - Libraries: React, Vite, Express, ws, serialport. Font: Barlow.
 - AI help: Claude was used for code and research support.
