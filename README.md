@@ -170,8 +170,8 @@ This is why we wait 10 seconds: in a jam, a shorter wait would flash the lights 
 
 ## 7. Demo and pitch links
 
-- Demo video (2 minutes): *add Google Drive link*
-- Pitch deck: *add Google Drive link*
+- Demo video (2 minutes): https://drive.google.com/file/d/1wUU1zov4Z-O49UyQxsSn3QBNhus8oMMQ/view?usp=sharing
+- Pitch deck: https://docs.google.com/presentation/d/1ku5OtCaqa3Y0UiglNrBCdR6If-n-t2nw/edit?usp=sharing
 - Code: https://github.com/Siddhitapase20/haltwave
 
 ## 8. Team
@@ -179,7 +179,7 @@ This is why we wait 10 seconds: in a jam, a shorter wait would flash the lights 
 | Name | What they built |
 |---|---|
 | Siddhi Tapase (team lead) | Hardware: post design, wiring and ESP32 code; research on crash data and earlier work |
-| Dhanshree | Software: dashboard, simulator, speed check, real traffic test |
+| Dhanshree Mungle | Software: dashboard, simulator, speed check, real traffic test |
 
 B.Tech Computer Science and Engineering, Ramdeobaba University, Nagpur.
 
